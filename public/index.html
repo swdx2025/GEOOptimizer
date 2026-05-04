@@ -1,0 +1,1490 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>GEO系统 - 新一代面向搜索引擎和豆包等各大AI工具的管理平台</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <style>
+    :root {
+      --primary: #6366f1;
+      --primary-dark: #4f46e5;
+      --primary-light: #818cf8;
+      --sidebar-bg: #0f172a;
+      --sidebar-hover: #1e293b;
+      --sidebar-active: #334155;
+      --sidebar-text: #94a3b8;
+      --sidebar-text-active: #fff;
+      --content-bg: #f1f5f9;
+      --card-bg: #fff;
+      --border: #e2e8f0;
+      --text-primary: #0f172a;
+      --text-secondary: #64748b;
+      --success: #10b981;
+      --warning: #f59e0b;
+      --danger: #ef4444;
+      --info: #3b82f6;
+      --purple: #8b5cf6;
+      --pink: #ec4899;
+      --sidebar-width: 240px;
+    }
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { 
+      font-family: -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', sans-serif; 
+      background: var(--content-bg); 
+      color: var(--text-primary); 
+      display: flex; 
+      height: 100vh; 
+      overflow: hidden; 
+    }
+    .sidebar {
+      width: var(--sidebar-width);
+      background: var(--sidebar-bg);
+      display: flex; flex-direction: column; flex-shrink: 0;
+      overflow-y: auto; z-index: 100;
+    }
+    .sidebar-logo {
+      padding: 20px;
+      display: flex; align-items: center; gap: 12px;
+      border-bottom: 1px solid rgba(255,255,255,.08);
+    }
+    .logo-icon {
+      width: 42px; height: 42px;
+      background: linear-gradient(135deg, var(--primary), var(--purple));
+      border-radius: 12px;
+      display: flex; align-items: center; justify-content: center;
+      color: #fff; font-weight: 700; font-size: 14px;
+    }
+    .logo-text { color: #fff; }
+    .logo-text .title { font-size: 18px; font-weight: 700; }
+    .logo-text .subtitle { font-size: 11px; color: var(--sidebar-text); margin-top: 2px; }
+    .nav-section { padding: 12px 0; }
+    .nav-label {
+      font-size: 10px; text-transform: uppercase; letter-spacing: .1em;
+      color: rgba(255,255,255,.4); padding: 8px 20px;
+    }
+    .nav-item {
+      display: flex; align-items: center; gap: 12px;
+      padding: 12px 20px; cursor: pointer;
+      color: var(--sidebar-text); font-size: 14px;
+      border-left: 3px solid transparent;
+      transition: all .15s; position: relative;
+    }
+    .nav-item:hover { background: var(--sidebar-hover); color: #e2e8f0; }
+    .nav-item.active {
+      background: var(--sidebar-active);
+      color: var(--sidebar-text-active);
+      border-left-color: var(--primary);
+    }
+    .nav-item .icon { font-size: 18px; width: 22px; text-align: center; }
+    .nav-item .arrow {
+      margin-left: auto; font-size: 12px;
+      transition: transform .2s;
+    }
+    .nav-item.expanded .arrow { transform: rotate(90deg); }
+    .submenu {
+      max-height: 0;
+      overflow: hidden;
+      transition: max-height .3s ease;
+      background: rgba(0,0,0,.2);
+    }
+    .submenu.show { max-height: 300px; }
+    .submenu-item {
+      display: flex; align-items: center;
+      padding: 10px 20px 10px 55px;
+      font-size: 13px;
+      color: var(--sidebar-text);
+      cursor: pointer;
+      transition: all .15s;
+    }
+    .submenu-item:hover { color: #fff; background: rgba(255,255,255,.05); }
+    .submenu-item.active { color: var(--primary-light); }
+    .submenu-item::before { content: '•'; margin-right: 10px; opacity: .5; }
+    .sidebar-footer {
+      margin-top: auto;
+      padding: 16px 20px;
+      border-top: 1px solid rgba(255,255,255,.08);
+    }
+    .storage-info { font-size: 12px; color: var(--sidebar-text); }
+    .storage-bar {
+      height: 6px;
+      background: rgba(255,255,255,.1);
+      border-radius: 3px;
+      margin: 8px 0;
+      overflow: hidden;
+    }
+    .storage-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--success), var(--warning));
+      border-radius: 3px;
+      width: 35%;
+    }
+    .account-info {
+      font-size: 11px;
+      color: var(--sidebar-text);
+      margin-top: 12px;
+      padding-top: 12px;
+      border-top: 1px solid rgba(255,255,255,.1);
+    }
+    .main { flex: 1; display: flex; flex-direction: column; overflow: hidden; }
+    .topbar {
+      background: #fff; height: 64px;
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 0 24px; border-bottom: 1px solid var(--border); flex-shrink: 0;
+    }
+    .page-title { font-size: 18px; font-weight: 600; }
+    .page-title .badge {
+      font-size: 12px;
+      font-weight: normal;
+      margin-left: 10px;
+      padding: 4px 10px;
+      border-radius: 6px;
+      background: #f1f5f9;
+      color: var(--text-secondary);
+    }
+    .topbar-right { display: flex; align-items: center; gap: 12px; }
+    .topbar-btn {
+      background: none; border: 1px solid var(--border);
+      padding: 8px 16px; border-radius: 8px;
+      font-size: 13px; cursor: pointer; color: var(--text-secondary);
+      display: flex; align-items: center; gap: 6px;
+      transition: all .15s;
+    }
+    .topbar-btn:hover { border-color: var(--primary); color: var(--primary); }
+    .topbar-btn.primary {
+      background: var(--primary); color: #fff; border-color: var(--primary);
+    }
+    .topbar-btn.primary:hover { background: var(--primary-dark); }
+    .content { flex: 1; overflow-y: auto; padding: 24px; }
+    .card {
+      background: var(--card-bg);
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      overflow: hidden;
+    }
+    .card-header {
+      padding: 20px 24px;
+      display: flex; align-items: center; justify-content: space-between;
+      border-bottom: 1px solid var(--border);
+    }
+    .card-title { font-size: 16px; font-weight: 600; }
+    .card-subtitle { font-size: 13px; color: var(--text-secondary); margin-top: 4px; }
+    .card-action { font-size: 13px; color: var(--primary); cursor: pointer; }
+    .card-body { padding: 24px; }
+    .row { display: flex; gap: 20px; margin-bottom: 20px; }
+    .col { flex: 1; }
+    .col-2 { flex: 2; }
+    .stat-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 20px;
+      margin-bottom: 24px;
+    }
+    .stat-card {
+      background: var(--card-bg);
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      padding: 20px;
+    }
+    .stat-label { font-size: 13px; color: var(--text-secondary); margin-bottom: 8px; }
+    .stat-value { font-size: 32px; font-weight: 700; color: var(--text-primary); }
+    .stat-change { font-size: 13px; margin-top: 8px; display: flex; align-items: center; gap: 4px; }
+    .stat-change.up { color: var(--success); }
+    .stat-icon {
+      width: 48px; height: 48px; border-radius: 12px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 20px; margin-bottom: 16px;
+    }
+    .platform-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 16px;
+    }
+    .platform-item {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+      display: flex; align-items: center; gap: 14px;
+      cursor: pointer; transition: all .15s;
+    }
+    .platform-item:hover { 
+      border-color: var(--primary); 
+      box-shadow: 0 4px 20px rgba(99,102,241,.12);
+      transform: translateY(-2px);
+    }
+    .platform-logo {
+      width: 48px; height: 48px; border-radius: 12px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 20px;
+      background: #fff;
+      box-shadow: 0 2px 8px rgba(0,0,0,.06);
+    }
+    .platform-name { font-size: 14px; font-weight: 600; }
+    .platform-count { font-size: 13px; color: var(--text-secondary); margin-top: 2px; }
+    .platform-count span { font-weight: 700; color: var(--primary); }
+    .btn {
+      padding: 10px 20px; border-radius: 8px;
+      font-size: 14px; cursor: pointer; border: none; font-weight: 600;
+      display: inline-flex; align-items: center; gap: 6px;
+      transition: all .15s;
+    }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-primary:hover { background: var(--primary-dark); }
+    .btn-success { background: var(--success); color: #fff; }
+    .btn-default { background: #f1f5f9; color: var(--text-secondary); }
+    .btn-sm { padding: 6px 12px; font-size: 12px; }
+    .form-group { margin-bottom: 20px; }
+    .form-label { font-size: 14px; font-weight: 600; margin-bottom: 8px; display: block; }
+    .form-input, .form-select, .form-textarea {
+      width: 100%; border: 1px solid var(--border);
+      border-radius: 8px; padding: 12px 16px; font-size: 14px;
+      outline: none; transition: border .15s;
+      font-family: inherit;
+    }
+    .form-input:focus, .form-select:focus { 
+      border-color: var(--primary); 
+      box-shadow: 0 0 0 3px rgba(99,102,241,.1);
+    }
+    .form-textarea { resize: vertical; min-height: 120px; }
+    .form-row { display: flex; gap: 16px; }
+    .form-row .form-group { flex: 1; }
+    .data-table { width: 100%; border-collapse: collapse; font-size: 14px; }
+    .data-table th {
+      text-align: left; padding: 14px 20px;
+      background: #f8fafc; color: var(--text-secondary);
+      font-weight: 600; font-size: 13px;
+      border-bottom: 1px solid var(--border);
+    }
+    .data-table td {
+      padding: 16px 20px;
+      border-bottom: 1px solid var(--border);
+    }
+    .data-table tr:last-child td { border-bottom: none; }
+    .data-table tr:hover td { background: #f8fafc; }
+    .badge {
+      display: inline-flex; align-items: center;
+      padding: 4px 12px; border-radius: 20px;
+      font-size: 12px; font-weight: 600;
+    }
+    .badge-green { background: #d1fae5; color: #065f46; }
+    .badge-blue { background: #dbeafe; color: #1e40af; }
+    .badge-orange { background: #fef3c7; color: #92400e; }
+    .progress-bar {
+      background: #e2e8f0; border-radius: 4px; height: 8px; overflow: hidden;
+    }
+    .progress-fill {
+      height: 100%; border-radius: 4px;
+      transition: width .5s ease;
+    }
+    .progress-fill.green { background: var(--success); }
+    .progress-fill.blue { background: var(--primary); }
+    .progress-fill.purple { background: var(--purple); }
+    .page { display: none; }
+    .page.active { display: block; }
+    .wizard {
+      display: flex;
+      margin-bottom: 32px;
+    }
+    .wizard-step {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 0 20px;
+      position: relative;
+    }
+    .wizard-step:not(:last-child)::after {
+      content: '';
+      position: absolute;
+      right: 0;
+      top: 50%;
+      transform: translateY(-50%);
+      width: calc(100% - 80px);
+      height: 2px;
+      background: var(--border);
+    }
+    .wizard-step.completed::after { background: var(--success); }
+    .step-number {
+      width: 40px; height: 40px;
+      border-radius: 50%;
+      background: var(--border);
+      display: flex; align-items: center; justify-content: center;
+      font-weight: 700;
+      color: var(--text-secondary);
+      z-index: 1;
+    }
+    .wizard-step.active .step-number { background: var(--primary); color: #fff; }
+    .step-info { z-index: 1; background: #fff; }
+    .step-title { font-size: 14px; font-weight: 600; }
+    .step-desc { font-size: 12px; color: var(--text-secondary); }
+    .feature-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 20px;
+    }
+    .feature-card {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 24px;
+      cursor: pointer;
+      transition: all .15s;
+    }
+    .feature-card:hover {
+      border-color: var(--primary);
+      box-shadow: 0 4px 20px rgba(99,102,241,.1);
+      transform: translateY(-2px);
+    }
+    .feature-icon {
+      width: 56px; height: 56px;
+      border-radius: 12px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 24px;
+      margin-bottom: 16px;
+    }
+    .feature-title { font-size: 16px; font-weight: 600; margin-bottom: 8px; }
+    .feature-desc { font-size: 13px; color: var(--text-secondary); line-height: 1.6; }
+    .modal-overlay {
+      display: none; position: fixed; inset: 0;
+      background: rgba(0,0,0,.5); z-index: 1000;
+      align-items: center; justify-content: center;
+      backdrop-filter: blur(4px);
+    }
+    .modal-overlay.show { display: flex; }
+    .modal {
+      background: #fff; border-radius: 16px;
+      width: 600px; max-width: 95vw; max-height: 90vh;
+      overflow: hidden;
+    }
+    .modal-header {
+      padding: 20px 24px;
+      border-bottom: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: space-between;
+    }
+    .modal-title { font-size: 18px; font-weight: 700; }
+    .modal-close {
+      background: none; border: none; font-size: 24px;
+      cursor: pointer; color: var(--text-secondary);
+    }
+    .modal-body { padding: 24px; max-height: 70vh; overflow-y: auto; }
+    .modal-footer {
+      padding: 16px 24px;
+      border-top: 1px solid var(--border);
+      display: flex; justify-content: flex-end; gap: 12px;
+    }
+    .notification {
+      position: fixed; top: 20px; right: 20px;
+      background: #1a1f3a; color: #fff;
+      padding: 16px 24px; border-radius: 12px;
+      font-size: 14px; z-index: 2000;
+      transform: translateX(120%);
+      transition: transform .3s ease;
+      display: flex; align-items: center; gap: 12px;
+      box-shadow: 0 4px 20px rgba(0,0,0,.2);
+    }
+    .notification.show { transform: translateX(0); }
+    .chart-container {
+      position: relative;
+      height: 300px;
+    }
+    .tool-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 16px;
+    }
+    .tool-item {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 16px;
+      text-align: center;
+      cursor: pointer;
+      transition: all .15s;
+    }
+    .tool-item:hover { border-color: var(--primary); background: #fff; }
+    .tool-icon {
+      width: 48px; height: 48px;
+      background: #fff;
+      border-radius: 12px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 20px;
+      margin: 0 auto 12px;
+      box-shadow: 0 2px 8px rgba(0,0,0,.06);
+    }
+    .tool-name { font-size: 14px; font-weight: 600; }
+    .tabs {
+      display: flex;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 24px;
+    }
+    .tab {
+      padding: 12px 24px;
+      font-size: 14px;
+      color: var(--text-secondary);
+      cursor: pointer;
+      border-bottom: 2px solid transparent;
+      transition: all .15s;
+    }
+    .tab:hover { color: var(--text-primary); }
+    .tab.active {
+      color: var(--primary);
+      border-bottom-color: var(--primary);
+      font-weight: 600;
+    }
+    .empty-state {
+      text-align: center;
+      padding: 60px 20px;
+    }
+    .empty-icon {
+      width: 100px; height: 100px;
+      background: #f8fafc;
+      border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 40px;
+      margin: 0 auto 20px;
+    }
+    .empty-title { font-size: 18px; font-weight: 600; margin-bottom: 8px; }
+    .empty-desc { font-size: 14px; color: var(--text-secondary); }
+  </style>
+</head>
+<body>
+
+<nav class="sidebar">
+  <div class="sidebar-logo">
+    <div class="logo-icon">GEO</div>
+    <div class="logo-text">
+      <div class="title">GEO系统</div>
+      <div class="subtitle">新一代AI工具管理平台</div>
+    </div>
+  </div>
+
+  <div class="nav-section">
+    <div class="nav-label">工作台</div>
+    <div class="nav-item active" onclick="navigate('dashboard', this)">
+      <span class="icon">📊</span><span>工作台</span>
+    </div>
+  </div>
+
+  <div class="nav-section">
+    <div class="nav-label">AI训练</div>
+    <div class="nav-item" onclick="toggleSubmenu(this)">
+      <span class="icon">🤖</span><span>AI训练</span>
+      <span class="arrow">▶</span>
+    </div>
+    <div class="submenu">
+      <div class="submenu-item" onclick="navigate('distill-start', this)">开始蒸馏</div>
+      <div class="submenu-item" onclick="navigate('distill-vocab', this)">蒸馏词库</div>
+      <div class="submenu-item" onclick="navigate('knowledge-base', this)">知识库</div>
+      <div class="submenu-item" onclick="navigate('image-assets', this)">图片素材库</div>
+    </div>
+  </div>
+
+  <div class="nav-section">
+    <div class="nav-label">账号管理</div>
+    <div class="nav-item" onclick="navigate('accounts', this)">
+      <span class="icon">👤</span><span>账号管理</span>
+    </div>
+  </div>
+
+  <div class="nav-section">
+    <div class="nav-label">AI创作</div>
+    <div class="nav-item" onclick="navigate('ai-create', this)">
+      <span class="icon">✨</span><span>AI创作</span>
+    </div>
+  </div>
+
+  <div class="nav-section">
+    <div class="nav-label">发布运营</div>
+    <div class="nav-item" onclick="navigate('auto-publish', this)">
+      <span class="icon">🚀</span><span>自动化发布</span>
+    </div>
+    <div class="nav-item" onclick="navigate('ranking', this)">
+      <span class="icon">📈</span><span>收录排名</span>
+    </div>
+  </div>
+
+  <div class="nav-section">
+    <div class="nav-label">视频制作</div>
+    <div class="nav-item" onclick="navigate('video-create', this)">
+      <span class="icon">🎬</span><span>视频制作</span>
+    </div>
+  </div>
+
+  <div class="sidebar-footer">
+    <div class="storage-info">
+      <div style="display:flex;justify-content:space-between;margin-bottom:4px;">
+        <span>空间容量</span>
+        <span>422.65M/6GB</span>
+      </div>
+      <div class="storage-bar">
+        <div class="storage-fill" style="width:7%;"></div>
+      </div>
+    </div>
+    <div class="account-info">
+      <div style="display:flex;justify-content:space-between;">
+        <span>算力总计</span>
+        <span>已用11809/20100算力</span>
+      </div>
+      <div style="margin-top:4px;color:#64748b;">
+        账号到期时间: 2026-09-18
+      </div>
+    </div>
+  </div>
+</nav>
+
+<main class="main">
+  <header class="topbar">
+    <div class="page-title" id="pageTitle">
+      工作台
+      <span class="badge">GEO保姆级攻略</span>
+    </div>
+    <div class="topbar-right">
+      <button class="topbar-btn" onclick="refreshAll()">🔄 刷新数据</button>
+      <button class="topbar-btn primary" onclick="showModal('addTaskModal')">➕ 新建任务</button>
+    </div>
+  </header>
+
+  <div class="content">
+    <div class="page active" id="page-dashboard">
+      <div class="stat-grid">
+        <div class="stat-card">
+          <div class="stat-icon" style="background:#eff2ff;color:#6366f1;">🎯</div>
+          <div class="stat-label">优化品牌数</div>
+          <div class="stat-value" id="stat-brands">0</div>
+          <div class="stat-change up">↑ 12% 较上月</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon" style="background:#d1fae5;color:#059669;">🔍</div>
+          <div class="stat-label">AI收录数</div>
+          <div class="stat-value" id="stat-queries">0</div>
+          <div class="stat-change up">↑ 23% 较上月</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon" style="background:#fef3c7;color:#d97706;">🌐</div>
+          <div class="stat-label">覆盖平台</div>
+          <div class="stat-value" id="stat-platforms">8</div>
+          <div class="stat-change">已接入豆包/千问</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon" style="background:#fce7f3;color:#db2777;">📊</div>
+          <div class="stat-label">平均可见度</div>
+          <div class="stat-value" id="stat-visibility">0%</div>
+          <div class="stat-change up">↑ 5% 较上周</div>
+        </div>
+      </div>
+
+      <div class="row">
+        <div class="col-2">
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <div class="card-title">AI平台覆盖情况</div>
+                <div class="card-subtitle">实时监控各大AI平台收录状态</div>
+              </div>
+              <span class="card-action" onclick="checkAllPlatforms()">刷新状态</span>
+            </div>
+            <div class="card-body">
+              <div class="platform-grid" id="platformGrid"></div>
+            </div>
+          </div>
+        </div>
+        <div class="col">
+          <div class="card">
+            <div class="card-header"><div class="card-title">优化进度</div></div>
+            <div class="card-body">
+              <div class="form-group">
+                <div style="display:flex;justify-content:space-between;margin-bottom:8px;">
+                  <span style="font-size:13px;">内容优化</span>
+                  <span style="font-size:13px;font-weight:600;">78%</span>
+                </div>
+                <div class="progress-bar"><div class="progress-fill blue" style="width:78%"></div></div>
+              </div>
+              <div class="form-group">
+                <div style="display:flex;justify-content:space-between;margin-bottom:8px;">
+                  <span style="font-size:13px;">知识库建设</span>
+                  <span style="font-size:13px;font-weight:600;">65%</span>
+                </div>
+                <div class="progress-bar"><div class="progress-fill purple" style="width:65%"></div></div>
+              </div>
+              <div class="form-group">
+                <div style="display:flex;justify-content:space-between;margin-bottom:8px;">
+                  <span style="font-size:13px;">平台收录</span>
+                  <span style="font-size:13px;font-weight:600;">92%</span>
+                </div>
+                <div class="progress-bar"><div class="progress-fill green" style="width:92%"></div></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header"><div class="card-title">常用工具</div></div>
+        <div class="card-body">
+          <div class="tool-grid">
+            <div class="tool-item" onclick="navigate('distill-start', null)">
+              <div class="tool-icon" style="color:#6366f1;">🧪</div>
+              <div class="tool-name">开始蒸馏</div>
+            </div>
+            <div class="tool-item" onclick="navigate('ai-create', null)">
+              <div class="tool-icon" style="color:#8b5cf6;">✨</div>
+              <div class="tool-name">AI创作</div>
+            </div>
+            <div class="tool-item" onclick="navigate('auto-publish', null)">
+              <div class="tool-icon" style="color:#10b981;">🚀</div>
+              <div class="tool-name">自动发布</div>
+            </div>
+            <div class="tool-item" onclick="navigate('ranking', null)">
+              <div class="tool-icon" style="color:#f59e0b;">📈</div>
+              <div class="tool-name">排名监控</div>
+            </div>
+            <div class="tool-item" onclick="navigate('video-create', null)">
+              <div class="tool-icon" style="color:#ec4899;">🎬</div>
+              <div class="tool-name">视频制作</div>
+            </div>
+            <div class="tool-item" onclick="navigate('knowledge-base', null)">
+              <div class="tool-icon" style="color:#3b82f6;">📚</div>
+              <div class="tool-name">知识库</div>
+            </div>
+            <div class="tool-item" onclick="navigate('accounts', null)">
+              <div class="tool-icon" style="color:#64748b;">👥</div>
+              <div class="tool-name">账号管理</div>
+            </div>
+            <div class="tool-item" onclick="navigate('paid-publish', null)">
+              <div class="tool-icon" style="color:#14b8a6;">💎</div>
+              <div class="tool-name">付费推广</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">收录趋势</div>
+          <div>
+            <button class="btn btn-sm btn-default" onclick="updateChart('7d')">近7天</button>
+            <button class="btn btn-sm btn-primary" onclick="updateChart('30d')">近30天</button>
+          </div>
+        </div>
+        <div class="card-body">
+          <div class="chart-container">
+            <canvas id="trendChart"></canvas>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="page" id="page-distill-start">
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <div class="card-title">开始蒸馏</div>
+            <div class="card-subtitle">通过AI训练提取品牌核心知识，提升在各平台的可见度</div>
+          </div>
+        </div>
+        <div class="card-body">
+          <div class="wizard">
+            <div class="wizard-step active">
+              <div class="step-number">1</div>
+              <div class="step-info">
+                <div class="step-title">选择品牌</div>
+                <div class="step-desc">确定要优化的目标品牌</div>
+              </div>
+            </div>
+            <div class="wizard-step">
+              <div class="step-number">2</div>
+              <div class="step-info">
+                <div class="step-title">配置数据源</div>
+                <div class="step-desc">设置知识来源和训练参数</div>
+              </div>
+            </div>
+            <div class="wizard-step">
+              <div class="step-number">3</div>
+              <div class="step-info">
+                <div class="step-title">开始训练</div>
+                <div class="step-desc">启动AI蒸馏流程</div>
+              </div>
+            </div>
+            <div class="wizard-step">
+              <div class="step-number">4</div>
+              <div class="step-info">
+                <div class="step-title">部署上线</div>
+                <div class="step-desc">发布到各AI平台</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">选择品牌</label>
+            <select class="form-select" id="distillBrand">
+              <option value="">请选择要蒸馏的品牌</option>
+            </select>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label class="form-label">目标平台</label>
+              <div style="display:flex;gap:12px;flex-wrap:wrap;">
+                <label style="display:flex;align-items:center;gap:6px;cursor:pointer;">
+                  <input type="checkbox" checked> 豆包
+                </label>
+                <label style="display:flex;align-items:center;gap:6px;cursor:pointer;">
+                  <input type="checkbox" checked> 通义千问
+                </label>
+                <label style="display:flex;align-items:center;gap:6px;cursor:pointer;">
+                  <input type="checkbox"> 文心一言
+                </label>
+                <label style="display:flex;align-items:center;gap:6px;cursor:pointer;">
+                  <input type="checkbox"> Kimi
+                </label>
+              </div>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">训练数据源</label>
+            <div class="feature-grid">
+              <div class="feature-card" style="border-color:var(--primary);">
+                <div class="feature-icon" style="background:#eff2ff;color:#6366f1;">🌐</div>
+                <div class="feature-title">官网内容</div>
+                <div class="feature-desc">自动抓取品牌官网信息</div>
+              </div>
+              <div class="feature-card">
+                <div class="feature-icon" style="background:#f3e8ff;color:#8b5cf6;">📄</div>
+                <div class="feature-title">文档资料</div>
+                <div class="feature-desc">上传PDF、Word等文档</div>
+              </div>
+              <div class="feature-card">
+                <div class="feature-icon" style="background:#fef3c7;color:#d97706;">💬</div>
+                <div class="feature-title">问答数据</div>
+                <div class="feature-desc">导入历史问答记录</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">蒸馏词库范围</label>
+            <select class="form-select">
+              <option>全量蒸馏（推荐）</option>
+              <option>核心词库</option>
+              <option>长尾词库</option>
+              <option>自定义词库</option>
+            </select>
+          </div>
+
+          <div style="display:flex;justify-content:flex-end;gap:12px;margin-top:32px;">
+            <button class="btn btn-default">保存草稿</button>
+            <button class="btn btn-primary" onclick="startDistill()">开始蒸馏</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="page" id="page-distill-vocab">
+      <div class="row">
+        <div class="col">
+          <div class="card">
+            <div class="card-header">
+              <div class="card-title">蒸馏词库管理</div>
+              <button class="btn btn-sm btn-primary" onclick="showModal('addVocabModal')">➕ 添加词库</button>
+            </div>
+            <div class="card-body">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>词库名称</th>
+                    <th>关键词数量</th>
+                    <th>覆盖平台</th>
+                    <th>状态</th>
+                    <th>更新时间</th>
+                    <th>操作</th>
+                  </tr>
+                </thead>
+                <tbody id="vocabTableBody">
+                  <tr>
+                    <td colspan="6" style="text-align:center;padding:40px;color:var(--text-secondary);">加载中...</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="page" id="page-knowledge-base">
+      <div class="row">
+        <div class="col-2">
+          <div class="card">
+            <div class="card-header">
+              <div class="card-title">知识库文档</div>
+              <button class="btn btn-sm btn-primary" onclick="showModal('addDocModal')">➕ 添加文档</button>
+            </div>
+            <div class="card-body">
+              <div id="knowledgeDocList" style="display:flex;flex-direction:column;gap:12px;">
+                <div style="text-align:center;padding:40px;color:var(--text-secondary);">加载中...</div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="col">
+          <div class="card">
+            <div class="card-header"><div class="card-title">知识库统计</div></div>
+            <div class="card-body">
+              <div class="stat-grid" style="grid-template-columns:1fr 1fr;">
+                <div class="stat-card" style="border:none;padding:0;">
+                  <div class="stat-label">文档总数</div>
+                  <div class="stat-value" id="kbDocCount">0</div>
+                </div>
+                <div class="stat-card" style="border:none;padding:0;">
+                  <div class="stat-label">知识片段</div>
+                  <div class="stat-value" id="kbChunkCount">0</div>
+                </div>
+                <div class="stat-card" style="border:none;padding:0;">
+                  <div class="stat-label">已训练</div>
+                  <div class="stat-value" id="kbTrainedCount">0</div>
+                </div>
+                <div class="stat-card" style="border:none;padding:0;">
+                  <div class="stat-label">训练中</div>
+                  <div class="stat-value" id="kbTrainingCount">0</div>
+                </div>
+              </div>
+              <div class="chart-container" style="height:200px;margin-top:20px;">
+                <canvas id="knowledgeChart"></canvas>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="page" id="page-image-assets">
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">图片素材库</div>
+          <button class="btn btn-sm btn-primary">➕ 上传图片</button>
+        </div>
+        <div class="card-body">
+          <div class="tabs" style="margin-bottom:20px;">
+            <div class="tab active">全部</div>
+            <div class="tab">品牌Logo</div>
+            <div class="tab">产品图</div>
+            <div class="tab">场景图</div>
+            <div class="tab">团队照</div>
+          </div>
+          <div style="display:grid;grid-template-columns:repeat(5,1fr);gap:16px;">
+            <div style="aspect-ratio:1;background:#f8fafc;border-radius:10px;border:2px dashed var(--border);display:flex;align-items:center;justify-content:center;cursor:pointer;flex-direction:column;gap:8px;">
+              <div style="font-size:32px;color:var(--text-secondary);">➕</div>
+              <div style="font-size:13px;color:var(--text-secondary);">上传图片</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="page" id="page-accounts">
+      <div class="row">
+        <div class="col">
+          <div class="card">
+            <div class="card-header">
+              <div class="card-title">平台账号管理</div>
+              <button class="btn btn-sm btn-primary" onclick="showModal('addAccountModal')">➕ 添加账号</button>
+            </div>
+            <div class="card-body">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>平台</th>
+                    <th>账号名称</th>
+                    <th>账号类型</th>
+                    <th>状态</th>
+                    <th>粉丝数</th>
+                    <th>最后同步</th>
+                    <th>操作</th>
+                  </tr>
+                </thead>
+                <tbody id="accountsTableBody">
+                  <tr>
+                    <td colspan="7" style="text-align:center;padding:40px;color:var(--text-secondary);">加载中...</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="page" id="page-ai-create">
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <div class="card-title">AI创作中心</div>
+            <div class="card-subtitle">基于蒸馏知识库智能生成优质内容</div>
+          </div>
+        </div>
+        <div class="card-body">
+          <div class="feature-grid">
+            <div class="feature-card" onclick="showModal('createArticleModal')">
+              <div class="feature-icon" style="background:#eff2ff;color:#6366f1;">📝</div>
+              <div class="feature-title">文章创作</div>
+              <div class="feature-desc">自动生成SEO友好的品牌文章、产品介绍、行业分析等内容</div>
+            </div>
+            <div class="feature-card">
+              <div class="feature-icon" style="background:#d1fae5;color:#059669;">❓</div>
+              <div class="feature-title">问答生成</div>
+              <div class="feature-desc">基于知识库自动生成FAQ问答对，适配各AI平台问答场景</div>
+            </div>
+            <div class="feature-card">
+              <div class="feature-icon" style="background:#fef3c7;color:#d97706;">🎬</div>
+              <div class="feature-title">视频脚本</div>
+              <div class="feature-desc">一键生成短视频脚本、口播稿、直播话术等内容</div>
+            </div>
+            <div class="feature-card">
+              <div class="feature-icon" style="background:#fce7f3;color:#db2777;">💬</div>
+              <div class="feature-title">社媒文案</div>
+              <div class="feature-desc">生成适合小红书、抖音、微博等平台的社交媒体文案</div>
+            </div>
+            <div class="feature-card">
+              <div class="feature-icon" style="background:#f3e8ff;color:#8b5cf6;">📢</div>
+              <div class="feature-title">广告文案</div>
+              <div class="feature-desc">生成高转化的广告投放文案，支持多平台适配</div>
+            </div>
+            <div class="feature-card">
+              <div class="feature-icon" style="background:#dbeafe;color:#3b82f6;">🏷️</div>
+              <div class="feature-title">标题生成</div>
+              <div class="feature-desc">AI生成吸引眼球的标题，提升内容点击率</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card" style="margin-top:20px;">
+        <div class="card-header">
+          <div class="card-title">创作历史</div>
+          <span class="card-action">查看全部</span>
+        </div>
+        <div class="card-body">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>内容类型</th>
+                <th>标题/主题</th>
+                <th>生成字数</th>
+                <th>目标平台</th>
+                <th>生成时间</th>
+                <th>状态</th>
+                <th>操作</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td colspan="7" style="text-align:center;padding:40px;color:var(--text-secondary);">暂无创作记录</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <div class="page" id="page-auto-publish">
+      <div class="row">
+        <div class="col-2">
+          <div class="card">
+            <div class="card-header">
+              <div class="card-title">发布计划</div>
+              <button class="btn btn-sm btn-primary">➕ 新建计划</button>
+            </div>
+            <div class="card-body">
+              <div id="publishPlansList">
+                <div style="text-align:center;padding:40px;color:var(--text-secondary);">暂无发布计划</div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="col">
+          <div class="card">
+            <div class="card-header"><div class="card-title">发布队列</div></div>
+            <div class="card-body">
+              <table class="data-table">
+                <thead>
+                  <tr><th>内容</th><th>目标平台</th><th>计划时间</th><th>状态</th><th>操作</th></tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td colspan="5" style="text-align:center;padding:40px;color:var(--text-secondary);">暂无待发布内容</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="page" id="page-ranking">
+      <div class="row">
+        <div class="col">
+          <div class="card">
+            <div class="card-header">
+              <div class="card-title">关键词排名监控</div>
+              <button class="btn btn-sm btn-primary">➕ 添加关键词</button>
+            </div>
+            <div class="card-body">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>关键词</th><th>豆包排名</th><th>千问排名</th><th>文心排名</th><th>变化</th><th>操作</th>
+                  </tr>
+                </thead>
+                <tbody id="keywordsTableBody">
+                  <tr>
+                    <td colspan="6" style="text-align:center;padding:40px;color:var(--text-secondary);">加载中...</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="page" id="page-video-create">
+      <div class="card">
+        <div class="card-header"><div class="card-title">视频制作</div></div>
+        <div class="card-body">
+          <div class="empty-state">
+            <div class="empty-icon">🎬</div>
+            <div class="empty-title">视频制作中心</div>
+            <div class="empty-desc">基于AI技术一键生成高质量短视频内容</div>
+            <button class="btn btn-primary" style="margin-top:20px;">开始制作</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="page" id="page-paid-publish">
+      <div class="card">
+        <div class="card-header"><div class="card-title">付费投稿</div></div>
+        <div class="card-body">
+          <div class="empty-state">
+            <div class="empty-icon">💎</div>
+            <div class="empty-title">付费推广平台</div>
+            <div class="empty-desc">对接各大媒体平台付费推广渠道</div>
+            <button class="btn btn-primary" style="margin-top:20px;">了解更多</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</main>
+
+<div class="modal-overlay" id="addTaskModal">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title">新建任务</div>
+      <button class="modal-close" onclick="closeModal('addTaskModal')">&times;</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-group">
+        <label class="form-label">品牌名称</label>
+        <input type="text" class="form-input" id="brandName" placeholder="请输入品牌名称">
+      </div>
+      <div class="form-group">
+        <label class="form-label">品牌网址</label>
+        <input type="text" class="form-input" id="brandDomain" placeholder="请输入品牌官网URL">
+      </div>
+      <div class="form-group">
+        <label class="form-label">品牌描述</label>
+        <textarea class="form-textarea" id="brandDesc" placeholder="请输入品牌描述"></textarea>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-default" onclick="closeModal('addTaskModal')">取消</button>
+      <button class="btn btn-primary" onclick="createBrand()">创建品牌</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="addVocabModal">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title">添加词库</div>
+      <button class="modal-close" onclick="closeModal('addVocabModal')">&times;</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-group">
+        <label class="form-label">词库名称</label>
+        <input type="text" class="form-input" placeholder="请输入词库名称">
+      </div>
+      <div class="form-group">
+        <label class="form-label">关键词文件</label>
+        <input type="file" class="form-input" accept=".txt,.csv">
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-default" onclick="closeModal('addVocabModal')">取消</button>
+      <button class="btn btn-primary">上传词库</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="addDocModal">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title">添加文档</div>
+      <button class="modal-close" onclick="closeModal('addDocModal')">&times;</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-group">
+        <label class="form-label">文档名称</label>
+        <input type="text" class="form-input" placeholder="请输入文档名称">
+      </div>
+      <div class="form-group">
+        <label class="form-label">上传文件</label>
+        <input type="file" class="form-input" accept=".pdf,.doc,.docx,.xlsx,.txt">
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-default" onclick="closeModal('addDocModal')">取消</button>
+      <button class="btn btn-primary">上传文档</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="addAccountModal">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title">添加账号</div>
+      <button class="modal-close" onclick="closeModal('addAccountModal')">&times;</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-group">
+        <label class="form-label">选择品牌</label>
+        <select class="form-select" id="accountBrand">
+          <option value="">请选择品牌</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label class="form-label">平台</label>
+        <select class="form-select" id="accountPlatform">
+          <option value="douyin">🎵 抖音</option>
+          <option value="xiaohongshu">📕 小红书</option>
+          <option value="weibo">🐦 微博</option>
+          <option value="bilibili">📺 B站</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label class="form-label">账号名称</label>
+        <input type="text" class="form-input" id="accountName" placeholder="请输入账号名称">
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-default" onclick="closeModal('addAccountModal')">取消</button>
+      <button class="btn btn-primary" onclick="addAccount()">添加账号</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="createArticleModal">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title">文章创作</div>
+      <button class="modal-close" onclick="closeModal('createArticleModal')">&times;</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-group">
+        <label class="form-label">文章主题</label>
+        <input type="text" class="form-input" placeholder="请输入文章主题">
+      </div>
+      <div class="form-group">
+        <label class="form-label">文章类型</label>
+        <select class="form-select">
+          <option>品牌介绍</option>
+          <option>产品评测</option>
+          <option>行业分析</option>
+          <option>使用教程</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label class="form-label">目标平台</label>
+        <div style="display:flex;gap:12px;flex-wrap:wrap;">
+          <label style="display:flex;align-items:center;gap:6px;"><input type="checkbox" checked> 豆包</label>
+          <label style="display:flex;align-items:center;gap:6px;"><input type="checkbox" checked> 通义千问</label>
+          <label style="display:flex;align-items:center;gap:6px;"><input type="checkbox"> 文心一言</label>
+        </div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-default" onclick="closeModal('createArticleModal')">取消</button>
+      <button class="btn btn-primary">开始创作</button>
+    </div>
+  </div>
+</div>
+
+<div class="notification" id="notification"></div>
+
+<script>
+const API_BASE = '/api';
+let trendChart = null;
+
+const platforms = [
+  { id: 'doubao', name: '豆包', icon: '🎵', count: 0 },
+  { id: 'qianwen', name: '通义千问', icon: '💬', count: 0 },
+  { id: 'wenxin', name: '文心一言', icon: '📝', count: 0 },
+  { id: 'kimi', name: 'Kimi', icon: '🌟', count: 0 }
+];
+
+function navigate(page, element) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  document.querySelectorAll('.submenu-item').forEach(s => s.classList.remove('active'));
+  
+  const pageEl = document.getElementById('page-' + page);
+  if (pageEl) pageEl.classList.add('active');
+  if (element) element.classList.add('active');
+  
+  const titles = {
+    'dashboard': '工作台', 'distill-start': '开始蒸馏', 'distill-vocab': '蒸馏词库',
+    'knowledge-base': '知识库', 'image-assets': '图片素材库', 'accounts': '账号管理',
+    'ai-create': 'AI创作', 'auto-publish': '自动化发布', 'ranking': '收录排名',
+    'video-create': '视频制作', 'paid-publish': '付费投稿'
+  };
+  
+  document.getElementById('pageTitle').innerHTML = titles[page] || page;
+  
+  if (page === 'dashboard') loadDashboard();
+  else if (page === 'distill-vocab') loadVocabularies();
+  else if (page === 'knowledge-base') loadKnowledgeBase();
+  else if (page === 'accounts') loadAccounts();
+  else if (page === 'ranking') loadKeywords();
+}
+
+function toggleSubmenu(element) {
+  element.classList.toggle('expanded');
+  const submenu = element.nextElementSibling;
+  if (submenu && submenu.classList.contains('submenu')) submenu.classList.toggle('show');
+}
+
+function showModal(modalId) { document.getElementById(modalId).classList.add('show'); }
+function closeModal(modalId) { document.getElementById(modalId).classList.remove('show'); }
+
+function showNotification(message) {
+  const notification = document.getElementById('notification');
+  notification.textContent = message;
+  notification.classList.add('show');
+  setTimeout(() => notification.classList.remove('show'), 3000);
+}
+
+async function loadDashboard() {
+  try {
+    const response = await fetch(API_BASE + '/dashboard/stats');
+    const stats = await response.json();
+    document.getElementById('stat-brands').textContent = stats.brands;
+    document.getElementById('stat-queries').textContent = stats.queries;
+    document.getElementById('stat-platforms').textContent = stats.platforms;
+    document.getElementById('stat-visibility').textContent = stats.visibility + '%';
+  } catch (error) { console.error('Failed to load dashboard:', error); }
+  renderPlatforms();
+  initTrendChart(30);
+}
+
+function renderPlatforms() {
+  const grid = document.getElementById('platformGrid');
+  grid.innerHTML = platforms.map(p => `
+    <div class="platform-item">
+      <div class="platform-logo">${p.icon}</div>
+      <div>
+        <div class="platform-name">${p.name}</div>
+        <div class="platform-count"><span>${p.count}</span> 条收录</div>
+      </div>
+    </div>
+  `).join('');
+}
+
+function initTrendChart(days) {
+  const ctx = document.getElementById('trendChart').getContext('2d');
+  if (trendChart) trendChart.destroy();
+  
+  const labels = [], data = [];
+  for (let i = days - 1; i >= 0; i--) {
+    const date = new Date();
+    date.setDate(date.getDate() - i);
+    labels.push((date.getMonth() + 1) + '-' + date.getDate());
+    data.push(Math.floor(Math.random() * 150) + 50);
+  }
+  
+  trendChart = new Chart(ctx, {
+    type: 'line',
+    data: {
+      labels: labels,
+      datasets: [{
+        label: 'AI收录数', data: data,
+        borderColor: '#6366f1', backgroundColor: 'rgba(99,102,241,0.1)',
+        fill: true, tension: 0.4
+      }]
+    },
+    options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } } }
+  });
+}
+
+function updateChart(days) { initTrendChart(days === '7d' ? 7 : 30); }
+function checkAllPlatforms() { showNotification('正在刷新平台状态...'); setTimeout(() => showNotification('平台状态已刷新'), 1500); }
+function refreshAll() { showNotification('正在刷新所有数据...'); loadDashboard(); setTimeout(() => showNotification('数据已刷新'), 1000); }
+
+async function createBrand() {
+  const name = document.getElementById('brandName').value;
+  const domain = document.getElementById('brandDomain').value;
+  const desc = document.getElementById('brandDesc').value;
+  if (!name) { showNotification('请输入品牌名称'); return; }
+  
+  try {
+    const response = await fetch(API_BASE + '/brands', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ name, domain, description: desc })
+    });
+    if (response.ok) {
+      showNotification('品牌创建成功');
+      closeModal('addTaskModal');
+      document.getElementById('brandName').value = '';
+      document.getElementById('brandDomain').value = '';
+      document.getElementById('brandDesc').value = '';
+      loadDashboard();
+      loadBrandsForSelect();
+    } else { showNotification('创建失败'); }
+  } catch (error) { showNotification('创建失败: ' + error.message); }
+}
+
+async function loadBrandsForSelect() {
+  try {
+    const response = await fetch(API_BASE + '/brands');
+    const brands = await response.json();
+    const selects = ['distillBrand', 'accountBrand'];
+    selects.forEach(selectId => {
+      const select = document.getElementById(selectId);
+      if (select) {
+        select.innerHTML = '<option value="">请选择品牌</option>' + brands.map(b => `<option value="${b.id}">${b.name}</option>`).join('');
+      }
+    });
+  } catch (error) { console.error('Failed to load brands:', error); }
+}
+
+async function loadVocabularies() {
+  try {
+    const response = await fetch(API_BASE + '/vocabularies');
+    const vocabularies = await response.json();
+    const tbody = document.getElementById('vocabTableBody');
+    if (vocabularies.length === 0) {
+      tbody.innerHTML = '<tr><td colspan="6" style="text-align:center;padding:40px;color:var(--text-secondary);">暂无词库数据</td></tr>';
+    } else {
+      tbody.innerHTML = vocabularies.map(v => `
+        <tr>
+          <td><strong>${v.name}</strong></td>
+          <td>${(v.word_count || 0).toLocaleString()}</td>
+          <td>${v.platforms || '-'}</td>
+          <td><span class="badge badge-${v.status === 'online' ? 'green' : 'blue'}">${v.status === 'online' ? '已上线' : '训练中'}</span></td>
+          <td>${v.updated_at ? new Date(v.updated_at).toLocaleDateString() : '-'}</td>
+          <td><button class="btn btn-sm btn-default">编辑</button> <button class="btn btn-sm btn-default">删除</button></td>
+        </tr>
+      `).join('');
+    }
+  } catch (error) { console.error('Failed to load vocabularies:', error); }
+}
+
+async function loadKnowledgeBase() {
+  try {
+    const response = await fetch(API_BASE + '/knowledge-base');
+    const knowledge = await response.json();
+    document.getElementById('kbDocCount').textContent = knowledge.length;
+    document.getElementById('kbChunkCount').textContent = knowledge.reduce((sum, k) => sum + (k.chunks_count || 0), 0);
+    document.getElementById('kbTrainedCount').textContent = knowledge.filter(k => k.status === 'trained').length;
+    document.getElementById('kbTrainingCount').textContent = knowledge.filter(k => k.status === 'training').length;
+    
+    const list = document.getElementById('knowledgeDocList');
+    if (knowledge.length === 0) {
+      list.innerHTML = '<div style="text-align:center;padding:40px;color:var(--text-secondary);">暂无文档</div>';
+    } else {
+      list.innerHTML = knowledge.map(k => `
+        <div style="display:flex;align-items:center;gap:12px;padding:16px;background:#f8fafc;border-radius:10px;border:1px solid var(--border);">
+          <div style="width:40px;height:40px;background:#dbeafe;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:18px;">📄</div>
+          <div style="flex:1;">
+            <div style="font-weight:600;">${k.doc_name}</div>
+            <div style="font-size:12px;color:var(--text-secondary);">${(k.doc_size || 0) > 1024 ? Math.round(k.doc_size/1024) + 'KB' : k.doc_size + 'B'} · ${k.created_at ? new Date(k.created_at).toLocaleDateString() : '-'}</div>
+          </div>
+          <span class="badge badge-${k.status === 'trained' ? 'green' : 'blue'}">${k.status === 'trained' ? '已训练' : '训练中'}</span>
+        </div>
+      `).join('');
+    }
+  } catch (error) { console.error('Failed to load knowledge base:', error); }
+}
+
+async function loadAccounts() {
+  try {
+    const response = await fetch(API_BASE + '/accounts');
+    const accounts = await response.json();
+    const tbody = document.getElementById('accountsTableBody');
+    if (accounts.length === 0) {
+      tbody.innerHTML = '<tr><td colspan="7" style="text-align:center;padding:40px;color:var(--text-secondary);">暂无账号数据</td></tr>';
+    } else {
+      const platformIcons = { 'douyin': '🎵', 'xiaohongshu': '📕', 'weibo': '🐦', 'bilibili': '📺' };
+      tbody.innerHTML = accounts.map(a => `
+        <tr>
+          <td>${platformIcons[a.platform] || '📱'} ${a.platform}</td>
+          <td><strong>${a.account_name}</strong></td>
+          <td>${a.account_type || '-'}</td>
+          <td><span class="badge badge-${a.status === 'active' ? 'green' : 'orange'}">${a.status === 'active' ? '正常' : '待授权'}</span></td>
+          <td>${(a.followers || 0).toLocaleString()}</td>
+          <td>${a.last_sync ? new Date(a.last_sync).toLocaleString() : '-'}</td>
+          <td><button class="btn btn-sm btn-default">编辑</button> <button class="btn btn-sm btn-default">同步</button></td>
+        </tr>
+      `).join('');
+    }
+  } catch (error) { console.error('Failed to load accounts:', error); }
+}
+
+async function loadKeywords() {
+  try {
+    const response = await fetch(API_BASE + '/keywords');
+    const keywords = await response.json();
+    const tbody = document.getElementById('keywordsTableBody');
+    if (keywords.length === 0) {
+      tbody.innerHTML = '<tr><td colspan="6" style="text-align:center;padding:40px;color:var(--text-secondary);">暂无关键词数据</td></tr>';
+    } else {
+      tbody.innerHTML = keywords.map(k => `
+        <tr>
+          <td><strong>${k.keyword}</strong></td>
+          <td>${k.rank ? '第' + k.rank + '位' : '-'}</td>
+          <td>-</td><td>-</td>
+          <td><span class="badge badge-green">↑ ${k.change_count || 0}</span></td>
+          <td><button class="btn btn-sm btn-default">查看</button></td>
+        </tr>
+      `).join('');
+    }
+  } catch (error) { console.error('Failed to load keywords:', error); }
+}
+
+async function addAccount() {
+  const brand_id = document.getElementById('accountBrand').value;
+  const platform = document.getElementById('accountPlatform').value;
+  const account_name = document.getElementById('accountName').value;
+  
+  if (!brand_id || !account_name) { showNotification('请填写完整信息'); return; }
+  
+  try {
+    showNotification('账号添加功能开发中');
+    closeModal('addAccountModal');
+  } catch (error) { showNotification('添加失败'); }
+}
+
+function startDistill() { showNotification('蒸馏任务已启动，请稍候...'); }
+
+document.addEventListener('DOMContentLoaded', function() {
+  loadDashboard();
+  loadBrandsForSelect();
+});
+</script>
+</body>
+</html>
